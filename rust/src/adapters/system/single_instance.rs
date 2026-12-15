@@ -35,8 +35,19 @@ fn lock_byte(file: &File) -> std::io::Result<()> {
 }
 
 #[cfg(not(windows))]
-fn lock_byte(_file: &File) -> std::io::Result<()> {
-    Ok(()) // (only the Windows tray exists so far)
+fn lock_byte(file: &File) -> std::io::Result<()> {
+    // flock(2), like the Python version's fcntl.flock, so the two apps still exclude each other.
+    use std::os::unix::io::AsRawFd;
+    extern "C" {
+        fn flock(fd: i32, operation: i32) -> i32;
+    }
+    const LOCK_EX: i32 = 2;
+    const LOCK_NB: i32 = 4;
+    // SAFETY: the descriptor is valid for the call.
+    if unsafe { flock(file.as_raw_fd(), LOCK_EX | LOCK_NB) } != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 /// Take the lock on `path`. Fails with `AlreadyRunning` if another process holds it.
