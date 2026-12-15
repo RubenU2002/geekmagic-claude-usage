@@ -17,7 +17,9 @@ use crate::core::ports::Notifier;
 /// {1AC14E77-...}\WindowsPowerShell\... is PowerShell's own AppUserModelID, which Windows already knows how to show
 /// notifications for.
 const WINDOWS_APP_ID: &str = "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe";
-const MAC_SCRIPT: &str = "display notification (system attribute \"GM_MESSAGE\") with title (system attribute \"GM_TITLE\")";
+/// The text comes in as arguments: osascript decodes those as UTF-8, while `system attribute` reads the environment as
+/// Mac Roman (so "·" showed up as "¬∑"). Still never spliced into the script.
+const MAC_SCRIPT: &str = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run";
 /// Seconds before a helper that hung is killed.
 const HELPER_TIMEOUT: Duration = Duration::from_secs(20);
 
@@ -39,7 +41,7 @@ pub fn command(title: &str, message: &str, platform: &str) -> Option<(String, Ve
     let s = String::from;
     match platform {
         "windows" => Some((s("powershell"), vec![s("-NoProfile"), s("-NonInteractive"), s("-ExecutionPolicy"), s("Bypass"), s("-Command"), windows_script()])),
-        "macos" => Some((s("osascript"), vec![s("-e"), s(MAC_SCRIPT)])),
+        "macos" => Some((s("osascript"), vec![s("-e"), s(MAC_SCRIPT), title.to_string(), message.to_string()])),
         "linux" => Some((s("notify-send"), vec![s("--app-name=GeekMagic usage"), title.to_string(), message.to_string()])),
         _ => None,
     }
@@ -98,7 +100,7 @@ mod tests {
         assert!(!script.contains("quoted"), "the message never enters the script");
         let (prog, args) = command("T", "m", "macos").unwrap();
         assert_eq!((prog.as_str(), args[0].as_str()), ("osascript", "-e"));
-        assert_eq!(args[1], MAC_SCRIPT, "the macOS script reads the text from the environment too");
+        assert_eq!(args[1], MAC_SCRIPT, "the macOS script takes the text as arguments");
         let (prog, args) = command("T", "m", "linux").unwrap();
         assert_eq!((prog.as_str(), &args[1..]), ("notify-send", &["T".to_string(), "m".to_string()][..]));
         assert!(command("T", "m", "plan9").is_none());
