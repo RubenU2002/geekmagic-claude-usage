@@ -18,9 +18,9 @@ use crate::core::pace;
 use crate::core::ports::{AgentState, Provider};
 
 static SESSION_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?m)^Current session:\s*(\d+(?:\.\d+)?)% used(?:\s*·\s*resets\s+(.+))?$").unwrap());
+    LazyLock::new(|| Regex::new(r"(?m)^Current session:\s*(\d+(?:\.\d+)?)% used(?:.*?·\s*resets\s+(.+))?[^\n]*$").unwrap());
 static WEEK_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?m)^Current week(?:\s*\([^)]*\))?:\s*(\d+(?:\.\d+)?)% used(?:\s*·\s*resets\s+(.+))?$").unwrap());
+    LazyLock::new(|| Regex::new(r"(?m)^Current week(?:\s*\([^)]*\))?:\s*(\d+(?:\.\d+)?)% used(?:.*?·\s*resets\s+(.+))?[^\n]*$").unwrap());
 static RESET_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"(?i)(?P<month>[A-Za-z]{3})\s+(?P<day>\d{1,2})(?:,|\s+at)\s+(?P<hour>\d{1,2})(?::(?P<minute>\d{2}))?(?P<meridiem>am|pm)\s+\((?P<tz>[^)]+)\)",

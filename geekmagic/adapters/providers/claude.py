@@ -16,10 +16,10 @@ from geekmagic.core.errors import SignInNeeded, UsageError
 from geekmagic.adapters.providers.executables import which
 
 
-_SESSION_RE = re.compile(r"^Current session:\s*(\d+(?:\.\d+)?)% used(?:\s*·\s*resets\s+(.+))?$", re.MULTILINE)
+_SESSION_RE = re.compile(r"^Current session:\s*(\d+(?:\.\d+)?)% used(?:.*?·\s*resets\s+(.+))?[^\n]*$", re.MULTILINE)
 
 
-_WEEK_RE = re.compile(r"^Current week(?:\s*\([^)]*\))?:\s*(\d+(?:\.\d+)?)% used(?:\s*·\s*resets\s+(.+))?$", re.MULTILINE)
+_WEEK_RE = re.compile(r"^Current week(?:\s*\([^)]*\))?:\s*(\d+(?:\.\d+)?)% used(?:.*?·\s*resets\s+(.+))?[^\n]*$", re.MULTILINE)
 
 
 _RESET_RE = re.compile(
